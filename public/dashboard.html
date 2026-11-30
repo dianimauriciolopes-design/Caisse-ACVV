@@ -390,6 +390,29 @@ function csvEscape(val) {
 function exporterCSV() {
   if (!dernieresTx.length) { alert('Aucune transaction à exporter.'); return; }
 
+  const g = computeGlobal(dernieresTx);
+  const parStand = computeParStand(dernieresTx);
+
+  const blocResume = [
+    'RÉSUMÉ DE LA JOURNÉE',
+    ['Total encaissé (CHF)', g.total.toFixed(2)].map(csvEscape).join(';'),
+    ['Dont cash (CHF)', g.total_cash.toFixed(2)].map(csvEscape).join(';'),
+    ['Dont TWINT (CHF)', g.total_twint.toFixed(2)].map(csvEscape).join(';'),
+    ['Nombre de transactions', g.nb_transactions].map(csvEscape).join(';'),
+  ];
+
+  const blocParStand = [
+    '',
+    'PAR STAND',
+    ['Stand', 'Cash (CHF)', 'TWINT (CHF)', 'Total (CHF)'].map(csvEscape).join(';'),
+    ...parStand.map(s => [
+      s.stand_nom,
+      s.cash.toFixed(2),
+      s.twint.toFixed(2),
+      s.total.toFixed(2),
+    ].map(csvEscape).join(';')),
+  ];
+
   const entetes = ['Date', 'Heure', 'Stand', 'Mode de paiement', 'Montant (CHF)', 'Articles', 'Statut'];
   const lignes = dernieresTx.map(t => {
     const date = new Date(t.created_at);
@@ -407,7 +430,9 @@ function exporterCSV() {
     ].map(csvEscape).join(';');
   });
 
-  const csv = '﻿' + [entetes.join(';'), ...lignes].join('\r\n');
+  const blocTransactions = ['', 'TRANSACTIONS DÉTAILLÉES', entetes.join(';'), ...lignes];
+
+  const csv = '﻿' + [...blocResume, ...blocParStand, ...blocTransactions].join('\r\n');
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
