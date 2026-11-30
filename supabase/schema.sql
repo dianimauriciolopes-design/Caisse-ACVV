@@ -37,14 +37,23 @@ alter table stands enable row level security;
 alter table articles enable row level security;
 alter table transactions enable row level security;
 
+drop policy if exists "stands select" on stands;
+drop policy if exists "stands insert" on stands;
+drop policy if exists "stands update" on stands;
 create policy "stands select" on stands for select using (true);
 create policy "stands insert" on stands for insert with check (true);
 create policy "stands update" on stands for update using (true) with check (true);
 
+drop policy if exists "articles select" on articles;
+drop policy if exists "articles insert" on articles;
+drop policy if exists "articles update" on articles;
 create policy "articles select" on articles for select using (true);
 create policy "articles insert" on articles for insert with check (true);
 create policy "articles update" on articles for update using (true) with check (true);
 
+drop policy if exists "transactions select" on transactions;
+drop policy if exists "transactions insert" on transactions;
+drop policy if exists "transactions update" on transactions;
 create policy "transactions select" on transactions for select using (true);
 create policy "transactions insert" on transactions for insert with check (true);
 create policy "transactions update" on transactions for update using (true) with check (true);
@@ -62,26 +71,27 @@ begin
     insert into stands (nom, description) values ('Bar principal', 'Boissons & plats') returning id into id_bar;
     insert into stands (nom, description) values ('Bar à cocktails', 'avec ou sans alcool, consigne 2chf') returning id into id_cocktails;
 
+    -- Les boissons servies en verre incluent directement la consigne de
+    -- 2.- dans le prix affiché (plus simple pour la caisse qu'un calcul
+    -- mental à chaque vente) ; "Reprise consigne" rembourse -2.- quand le
+    -- client rapporte son verre.
     insert into articles (stand_id, nom, prix, emoji) values
       (id_caisse, 'Entrée enfant', 10.00, '🎟️'),
       (id_caisse, 'Entrée adulte', 20.00, '🎟️'),
 
-      (id_bar, 'Grillades', 12.00, '🥩'),
-      (id_bar, 'Bifanas', 8.00, '🫓'),
+      (id_bar, 'Bifanas', 10.00, '🫓'),
       (id_bar, 'Frites', 5.00, '🍟'),
-      (id_bar, 'Minérale 3DL (Coca,..)', 3.00, '🥤'),
-      (id_bar, 'Eau Minéral 1.5LT', 6.00, '💧'),
-      (id_bar, 'Bière', 4.00, '🍺'),
-      (id_bar, 'Bière sans alcool', 4.00, '🍺'),
-      (id_bar, 'Mateus Rosé', 15.00, '🍷'),
-      (id_bar, 'Vin au verre', 4.00, '🍷'),
-      (id_bar, 'Grogu', 5.00, '🥃'),
-      (id_bar, 'Red bull', 5.00, '🥤'),
+      (id_bar, 'Minérale 3DL (+consigne)', 5.00, '🥤'),
+      (id_bar, 'Bière (+consigne)', 6.00, '🍺'),
+      (id_bar, 'Grogu (+consigne)', 7.00, '🥃'),
+      (id_bar, 'Red bull (+consigne)', 7.00, '🥤'),
       (id_bar, 'Café', 3.00, '☕'),
+      (id_bar, 'Reprise consigne', -2.00, '♻️'),
 
-      (id_cocktails, 'Virgin Mojito (+ 2chf)', 10.00, '🍸'),
-      (id_cocktails, 'Mojito (+ 2chf)', 12.00, '🍸'),
-      (id_cocktails, 'Caipirinha (+ 2chf)', 10.00, '🍹'),
-      (id_cocktails, 'Spritz (+ 2chf)', 10.00, '🍹');
+      (id_cocktails, 'Virgin Mojito (+consigne)', 10.00, '🍸'),
+      (id_cocktails, 'Mojito (+consigne)', 12.00, '🍸'),
+      (id_cocktails, 'Caipirinha (+consigne)', 12.00, '🍹'),
+      (id_cocktails, 'Caipirinha sans alcool (+consigne)', 10.00, '🍹'),
+      (id_cocktails, 'Reprise consigne', -2.00, '♻️');
   end if;
 end $$;

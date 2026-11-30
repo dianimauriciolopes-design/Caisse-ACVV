@@ -234,6 +234,7 @@
   </div>
   <div class="header-right">
     <div class="stars">★ ★ ★ ★ ★</div>
+    <button class="btn-action" onclick="exporterCSV()">📥 Export CSV</button>
     <a href="/" class="btn-action">← Caisses</a>
   </div>
 </header>
@@ -273,6 +274,8 @@ requireAdminPassword().then(() => {
   setInterval(chargerStats, 15000);
 });
 
+let dernieresTx = [];
+
 async function chargerStats() {
   try {
     const { data: txs, error } = await sb
@@ -283,6 +286,7 @@ async function chargerStats() {
 
     if (error) throw error;
 
+    dernieresTx = txs;
     renderKPIs(computeGlobal(txs));
     renderStands(computeParStand(txs));
     renderChart(computeParHeure(txs));
@@ -376,6 +380,44 @@ async function annulerTx(id){
   if(!confirm('Annuler cette transaction ?'))return;
   await sb.from('transactions').update({ statut: 'annule' }).eq('id', id);
   chargerStats();
+}
+
+function csvEscape(val) {
+  const s = String(val ?? '');
+  return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+
+function exporterCSV() {
+  if (!dernieresTx.length) { alert('Aucune transaction à exporter.'); return; }
+
+  const entetes = ['Date', 'Heure', 'Stand', 'Mode de paiement', 'Montant (CHF)', 'Articles', 'Statut'];
+  const lignes = dernieresTx.map(t => {
+    const date = new Date(t.created_at);
+    const articles = (t.detail_articles || [])
+      .map(a => (a.qty > 1 ? a.qty + '× ' : '') + a.nom)
+      .join(', ');
+    return [
+      date.toLocaleDateString('fr-CH'),
+      date.toLocaleTimeString('fr-CH', { hour: '2-digit', minute: '2-digit' }),
+      t.stand_nom,
+      t.mode_paiement,
+      Number(t.montant).toFixed(2),
+      articles,
+      t.statut,
+    ].map(csvEscape).join(';');
+  });
+
+  const csv = '﻿' + [entetes.join(';'), ...lignes].join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const today = new Date().toISOString().slice(0, 10);
+  a.href = url;
+  a.download = `acvv-transactions-${today}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
 }
 
 </script>
