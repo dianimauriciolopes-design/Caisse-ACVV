@@ -2,53 +2,106 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a3fa8">
 <title>TWINT — Paiement</title>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="icon" href="/img/logo-acvv.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link href="https://fonts.bunny.net/css?family=bricolage-grotesque:600,700,800|dm-sans:400,500,600,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/acvv.css">
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    background: #00b0ea;
-    color: white;
-    font-family: 'DM Sans', sans-serif;
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    gap: 1.5rem;
+    display: flex; flex-direction: column;
+    background:
+      radial-gradient(900px 600px at 50% 0%, rgba(44, 194, 242, 0.28), transparent 65%),
+      var(--ocean-900);
   }
-  .title { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; letter-spacing: 0.08em; opacity: 0.9; }
-  .montant { font-family: 'Bebas Neue', sans-serif; font-size: 5rem; letter-spacing: 0.03em; line-height: 1; }
-  .chf { font-size: 2rem; opacity: 0.7; }
-  .qr-box { background: white; border-radius: 20px; padding: 1.25rem; display: inline-block; }
-  .qr-box img { width: 220px; height: 220px; max-width: 90vw; display: block; }
-  .instruction { font-size: 1rem; opacity: 0.85; max-width: 280px; line-height: 1.5; margin: 0 auto; }
-  .instruction strong { font-weight: 700; }
-  @media (max-width: 520px) {
-    .title { font-size: 1.6rem; }
-    .montant { font-size: 3rem; }
-    .instruction { max-width: 100%; font-size: 0.95rem; }
+
+  .pay {
+    flex: 1; width: 100%; max-width: 980px; margin: 0 auto;
+    padding: clamp(1rem, 4vw, 2rem) var(--pad) calc(clamp(1rem, 4vw, 2rem) + env(safe-area-inset-bottom));
+    display: grid; gap: clamp(1rem, 3vw, 1.75rem);
+    grid-template-columns: 1fr; justify-items: center; align-content: center; text-align: center;
+  }
+
+  .badge-twint {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    background: var(--twint); color: var(--ocean-950);
+    padding: 0.35rem 0.9rem; border-radius: 999px; font-weight: 800; letter-spacing: 0.04em;
+  }
+  .montant {
+    font-family: var(--font-display); font-weight: 800; line-height: 1;
+    font-size: clamp(3rem, 15vw, 5.5rem); margin-top: 0.6rem; white-space: nowrap;
+  }
+  .montant .chf { font-size: 0.4em; color: var(--muted); margin-left: 0.15em; }
+
+  .qr-box {
+    background: var(--blanc); border-radius: 22px; padding: clamp(0.75rem, 3vw, 1.1rem);
+    box-shadow: 0 0 0 6px rgba(44, 194, 242, 0.35), 0 20px 50px -20px rgba(0,0,0,0.8);
+  }
+  .qr-box img { width: min(70vw, 42dvh, 300px); height: auto; aspect-ratio: 1; object-fit: contain; }
+
+  .instruction { color: var(--muted); font-size: clamp(1rem, 3vw, 1.1rem); line-height: 1.5; max-width: 32ch; }
+  .instruction strong { color: var(--texte); }
+  .actions { display: grid; gap: 0.6rem; width: 100%; max-width: 380px; }
+
+  /* Portrait : montant → QR → consigne → boutons */
+  .info { display: contents; }
+  .amount-block { order: 1; }
+  .qr-box { order: 2; }
+  .instruction { order: 3; }
+  .actions { order: 4; }
+
+  /* Paysage ou grand écran : QR à droite, infos à gauche */
+  @media (min-width: 720px), (orientation: landscape) and (min-width: 560px) {
+    .pay { grid-template-columns: 1fr auto; align-items: center; justify-items: start; text-align: left; }
+    .info { display: grid; gap: 1rem; justify-items: start; }
+    .qr-box { grid-row: 1; grid-column: 2; }
+    .qr-box img { width: min(38vw, calc(100dvh - 170px), 320px); min-width: 150px; }
+  }
+  @media (orientation: landscape) and (max-height: 500px) {
+    .pay { padding-top: 0.75rem; padding-bottom: calc(0.75rem + env(safe-area-inset-bottom)); }
+    .info { gap: 0.6rem; }
+    .montant { font-size: min(15vw, 15dvh, 5rem); margin-top: 0.3rem; }
+    .actions { grid-template-columns: 2fr 1fr; }
+    .actions .btn { min-height: 48px; }
   }
 </style>
 </head>
 <body>
-  <div class="title">📱 <span id="stand-nom">…</span></div>
-  <div class="montant"><span id="montant1">?</span> <span class="chf">CHF</span></div>
-  <div class="qr-box">
-    <img src="/img/qrcode.jpg" alt="QR TWINT">
-  </div>
-  <p class="instruction">
-    Scanne avec <strong>TWINT</strong><br>
-    et entre le montant<br>
-    <strong><span id="montant2">?</span> CHF</strong>
-  </p>
-  <a href="#"
-   onclick="confirmerPaiementTwint(); return false;"
-   style="margin-top:20px;display:inline-block;background:white;color:#00b0ea;padding:12px 20px;border-radius:12px;font-weight:600;text-decoration:none;font-size:1.2rem;">
-   ✅ Paiement reçu
-</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <a href="#" onclick="retour(); return false;" class="btn btn-ghost btn-icon" aria-label="Retour à la caisse">←</a>
+        <div class="brand-text">
+          <div class="brand-title" id="stand-nom">…</div>
+          <div class="brand-sub">Paiement TWINT</div>
+        </div>
+      </div>
+    </div>
+    <div class="flag-band"></div>
+  </header>
+
+  <main class="pay">
+    <div class="info">
+      <div class="amount-block">
+        <span class="badge-twint">📱 TWINT</span>
+        <div class="montant num"><span id="montant1">?</span><span class="chf">CHF</span></div>
+      </div>
+      <p class="instruction">
+        Scannez le code avec <strong>TWINT</strong><br>
+        et entrez le montant de <strong><span id="montant2">?</span> CHF</strong>
+      </p>
+      <div class="actions">
+        <button class="btn btn-twint btn-lg btn-block" id="btn-confirm" onclick="confirmerPaiementTwint()">✅ Paiement reçu</button>
+        <button class="btn btn-quiet btn-block" onclick="retour()">Annuler</button>
+      </div>
+    </div>
+    <div class="qr-box">
+      <img src="/img/qrcode.jpg" alt="QR code TWINT de l'association">
+    </div>
+  </main>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/config.js"></script>
 <script src="/js/supabase-client.js"></script>
@@ -58,16 +111,26 @@ const STAND_ID = parseInt(params.get('stand'), 10);
 const MONTANT = parseFloat(params.get('montant'));
 let STAND_NOM = '';
 
+// Retour à la caisse (le panier est conservé si le navigateur garde la page en cache)
+function retour() {
+  if (history.length > 1) history.back();
+  else location.href = "/caisse.html?id=" + STAND_ID;
+}
+
 async function init() {
   document.getElementById('montant1').textContent = MONTANT.toFixed(2);
   document.getElementById('montant2').textContent = MONTANT.toFixed(2);
 
   const { data: stand } = await sb.from('stands').select('nom').eq('id', STAND_ID).single();
   STAND_NOM = stand ? stand.nom : '';
-  document.getElementById('stand-nom').textContent = STAND_NOM;
+  document.getElementById('stand-nom').textContent = STAND_NOM || 'TWINT';
 }
 
 async function confirmerPaiementTwint() {
+  const btn = document.getElementById('btn-confirm');
+  if (btn.disabled) return;
+  btn.disabled = true;
+
   const { error } = await sb.from('transactions').insert({
     stand_id: STAND_ID,
     stand_nom: STAND_NOM,
@@ -79,6 +142,7 @@ async function confirmerPaiementTwint() {
   if (!error) {
     window.location.href = '/caisse.html?id=' + STAND_ID;
   } else {
+    btn.disabled = false;
     alert("Erreur lors de l'enregistrement : " + error.message);
   }
 }

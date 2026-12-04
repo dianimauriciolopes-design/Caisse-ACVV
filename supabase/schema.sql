@@ -82,9 +82,12 @@ begin
       (id_bar, 'Bifanas', 10.00, '🫓'),
       (id_bar, 'Frites', 5.00, '🍟'),
       (id_bar, 'Minérale 3DL (+consigne)', 5.00, '🥤'),
-      (id_bar, 'Bière (+consigne)', 6.00, '🍺'),
-      (id_bar, 'Grogu (+consigne)', 7.00, '🥃'),
-      (id_bar, 'Red bull (+consigne)', 7.00, '🥤'),
+      (id_bar, 'Bière', 4.00, '🍺'),
+      (id_bar, 'Grogu', 5.00, '🥃'),
+      (id_bar, 'Red bull', 5.00, '🥤'),
+      (id_bar, 'Vin au verre', 4.00, '🍷'),
+      (id_bar, 'Bouteille Joanis / Fendant', 25.00, '🍾'),
+      (id_bar, 'Mateus Rosé', 20.00, '🍷'),
       (id_bar, 'Café', 3.00, '☕'),
       (id_bar, 'Reprise consigne', -2.00, '♻️'),
 
@@ -92,6 +95,7 @@ begin
       (id_cocktails, 'Mojito (+consigne)', 12.00, '🍸'),
       (id_cocktails, 'Caipirinha (+consigne)', 12.00, '🍹'),
       (id_cocktails, 'Caipirinha sans alcool (+consigne)', 10.00, '🍹'),
+      (id_cocktails, 'Spritz', 8.00, '🍹'),
       (id_cocktails, 'Reprise consigne', -2.00, '♻️');
   end if;
 end $$;

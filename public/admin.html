@@ -2,130 +2,156 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a3fa8">
 <title>ACVV — Administration</title>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="/img/logo-acvv.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link href="https://fonts.bunny.net/css?family=bricolage-grotesque:600,700,800|dm-sans:400,500,600,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/acvv.css">
 <style>
-  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-  :root{--bleu:#003893;--bleu2:#0047b8;--bleu3:#1a5fd4;--jaune:#f7d000;--noir:#0f0f0f;--gris:#111827;--gris2:#1e2433;--gris3:#2d3447;--blanc:#ffffff;--rouge:#cf2027;--creme:#f4f1e8}
-  body{background:var(--noir);color:var(--blanc);font-family:'DM Sans',sans-serif;min-height:100vh}
-  ::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:var(--gris3);border-radius:4px}
+  .wrap {
+    width: 100%; max-width: 960px; margin: 0 auto;
+    padding: var(--pad);
+    padding-left: max(var(--pad), env(safe-area-inset-left));
+    padding-right: max(var(--pad), env(safe-area-inset-right));
+    padding-bottom: calc(2rem + env(safe-area-inset-bottom));
+    display: grid; gap: clamp(1rem, 3vw, 1.75rem);
+  }
+  h2 { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.3rem, 4vw, 1.6rem); margin-bottom: 0.6rem; display: flex; align-items: center; gap: 0.5rem; }
+  h2::after { content: ''; flex: 1; height: 3px; border-radius: 3px; background: linear-gradient(to right, var(--rouge), transparent); }
 
-  header{background:var(--bleu);border-bottom:3px solid var(--rouge);padding:1rem 1.5rem;display:flex;align-items:center;justify-content:space-between}
-  .logo{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;letter-spacing:.06em}
-  .logo span{color:var(--jaune)}
-  .btn-back{background:var(--gris3);border:none;border-radius:8px;color:var(--blanc);font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:600;padding:.5rem 1rem;cursor:pointer;text-decoration:none}
+  .card { padding: clamp(0.9rem, 3vw, 1.25rem); }
 
-  .container{max-width:900px;margin:0 auto;padding:1.5rem}
-  h2{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:.06em;margin-bottom:1rem;color:var(--jaune)}
-
-  .card{background:var(--gris);border:2px solid var(--gris2);border-radius:14px;padding:1.25rem;margin-bottom:1.5rem}
-
-  .table-wrapper{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:1rem}
-  .form-row{display:flex;gap:.75rem;flex-wrap:wrap;margin-bottom:.75rem}
-  .form-row input,select{flex:1;min-width:120px;background:var(--gris2);border:2px solid var(--gris3);border-radius:8px;color:var(--blanc);font-family:'DM Sans',sans-serif;font-size:.9rem;padding:.55rem .75rem}
-  .form-row input:focus{outline:none;border-color:var(--bleu2)}
-  .btn-add{background:var(--bleu2);border:none;border-radius:8px;color:white;font-family:'DM Sans',sans-serif;font-weight:700;font-size:.85rem;padding:.6rem 1.25rem;cursor:pointer}
-
-  table{width:100%;border-collapse:collapse;font-size:.85rem;margin-top:.75rem}
-  th{text-align:left;padding:.5rem .75rem;color:#555;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;border-bottom:1px solid var(--gris2)}
-  td{padding:.6rem .75rem;border-bottom:1px solid var(--gris2);vertical-align:middle}
-  tr:last-child td{border-bottom:none}
-  tr:hover td{background:var(--gris2)}
-  .btn-del{background:transparent;border:1px solid var(--rouge);border-radius:6px;color:var(--rouge);font-size:.72rem;padding:.2rem .5rem;cursor:pointer}
-  .prix-cell{font-family:'Bebas Neue',sans-serif;font-size:1.1rem;color:var(--jaune);letter-spacing:.03em}
-  .stand-badge{background:var(--gris3);font-size:.72rem;padding:.15rem .45rem;border-radius:5px;color:#aaa}
-
-  @media(max-width:760px){
-    header{flex-direction:column;align-items:flex-start;gap:1rem;}
-    .logo{font-size:1.35rem;}
-    .container{padding:1rem;}
-    .form-row{flex-direction:column;}
-    .form-row input,select,.btn-add{width:100%;}
-    table{font-size:.78rem;}
+  .form-grid { display: grid; gap: 0.7rem; align-items: end; }
+  .form-stand   { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) auto; }
+  .form-article { grid-template-columns: minmax(0, 1.2fr) 84px minmax(0, 1.6fr) minmax(0, 0.9fr) auto; }
+  .form-grid .btn { min-height: 46px; }
+  @media (max-width: 820px) {
+    .form-article { grid-template-columns: minmax(0, 1fr) 84px; }
+    .form-article .f-nom { grid-column: 1 / -1; }
+    .form-article .f-prix { grid-column: 1 / 2; }
+    .form-article .btn { grid-column: 2 / 3; }
+  }
+  @media (max-width: 620px) {
+    .form-stand { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 380px) {
+    .form-article { grid-template-columns: minmax(0, 1fr); }
+    .form-article > * { grid-column: 1 / -1 !important; }
   }
 
-  @media (max-width: 760px) {
-    header {
-        flex-direction: row;
-        justify-content: space-between;
-        align-items: center;
-        padding: 1rem;
-        text-align: left;
-    }
+  .list-title { margin: 1.1rem 0 0.4rem; font-size: 0.82rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
 
-    .logo-zone {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 0.2rem;
-    }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; padding: 0.55rem 0.7rem; font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 1px solid var(--line-2); }
+  td { padding: 0.65rem 0.7rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: rgba(255,255,255,0.03); }
+  .td-emoji { font-size: 1.4rem; width: 3rem; }
+  .td-nom { font-weight: 700; }
+  .td-muted { color: var(--muted); }
+  .prix-cell { font-family: var(--font-display); font-weight: 800; font-size: 1.1rem; color: var(--jaune); white-space: nowrap; }
+  .prix-cell.neg { color: #7fe0b0; }
+  .stand-badge { display: inline-block; background: var(--ocean-700); border: 1px solid var(--line-2); font-size: 0.82rem; font-weight: 600; padding: 0.15rem 0.55rem; border-radius: 999px; white-space: nowrap; }
+  .td-action { text-align: right; width: 1%; }
+  .td-action .btn { min-height: 38px; padding: 0.35rem 0.75rem; font-size: 0.85rem; }
 
-    .logo {
-        font-size: 1.6rem;
-    }
+  /* Téléphone : chaque ligne devient une petite carte */
+  @media (max-width: 640px) {
+    thead { display: none; }
+    table, tbody, tr, td { display: block; width: 100%; }
+    tr { position: relative; padding: 0.75rem 0; border-bottom: 1px solid var(--line); }
+    tr:last-child { border-bottom: none; }
+    td { border: none; padding: 0.1rem 0; }
+    tbody tr:hover td { background: none; }
 
-    .logo .sub {
-        font-size: 0.6rem;
-    }
+    .articles tr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "emoji nom prix" "emoji stand action"; gap: 0.25rem 0.75rem; align-items: center; }
+    .articles .td-emoji  { grid-area: emoji; width: auto; font-size: 1.7rem; }
+    .articles .td-nom    { grid-area: nom; }
+    .articles .td-stand  { grid-area: stand; }
+    .articles .prix-cell { grid-area: prix; text-align: right; }
+    .articles .td-action { grid-area: action; width: auto; }
 
-    .header-right {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-end;
-        gap: 0.3em;
-    }
-
-    .btn-back {
-        width: auto;
-        padding: 0.5rem 1rem;
-        font-size: 0.55rem;
-    }
+    .stands tr { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.15rem 0.75rem; }
+    .stands td:first-child { grid-row: span 2; color: var(--muted); font-weight: 700; }
   }
 </style>
 </head>
 <body>
-<header>
-  <div class="logo">⚙️ ACVV <span>Administration</span></div>
-  <a href="/" class="btn-back">← Accueil</a>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="/">
+      <img class="brand-logo" src="/img/logo-acvv.svg" alt="">
+      <div class="brand-text">
+        <div class="brand-title">Administration</div>
+        <div class="brand-sub">ACVV · Association Cap Vert Valais</div>
+      </div>
+    </a>
+    <div class="topbar-actions">
+      <a href="/" class="btn btn-ghost">← Accueil</a>
+    </div>
+  </div>
+  <div class="flag-band"></div>
 </header>
 
-<div class="container">
+<main class="wrap">
 
   <!-- STANDS -->
-  <h2>📍 Stands</h2>
-  <div class="card">
-    <div class="form-row">
-      <input type="text" id="stand-nom" placeholder="Nom du stand (ex: Bar VIP)">
-      <input type="text" id="stand-desc" placeholder="Description">
-      <button class="btn-add" onclick="ajouterStand()">+ Ajouter</button>
-    </div>
-    <div class="table-wrapper">
-      <table>
+  <section>
+    <h2>📍 Stands</h2>
+    <div class="card">
+      <div class="form-grid form-stand">
+        <div>
+          <label class="field-label" for="stand-nom">Nom du stand</label>
+          <input class="field" type="text" id="stand-nom" placeholder="ex : Bar VIP">
+        </div>
+        <div>
+          <label class="field-label" for="stand-desc">Description</label>
+          <input class="field" type="text" id="stand-desc" placeholder="ex : Boissons & snacks">
+        </div>
+        <button class="btn btn-primary" onclick="ajouterStand()">+ Ajouter</button>
+      </div>
+      <div class="list-title">Stands existants</div>
+      <table class="stands">
         <thead><tr><th>ID</th><th>Nom</th><th>Description</th></tr></thead>
         <tbody id="stands-table-body"></tbody>
       </table>
     </div>
-  </div>
+  </section>
 
   <!-- ARTICLES -->
-  <h2>🍺 Articles</h2>
-  <div class="card">
-    <div class="form-row">
-      <select id="art-stand"></select>
-      <input type="text" id="art-emoji" placeholder="Emoji" style="max-width:70px">
-      <input type="text" id="art-nom" placeholder="Nom de l'article">
-      <input type="number" id="art-prix" placeholder="Prix CHF" step="0.50" min="0.50">
-      <button class="btn-add" onclick="ajouterArticle()">+ Ajouter</button>
-    </div>
-    <div class="table-wrapper">
-      <table>
+  <section>
+    <h2>🍺 Articles</h2>
+    <div class="card">
+      <div class="form-grid form-article">
+        <div class="f-stand">
+          <label class="field-label" for="art-stand">Stand</label>
+          <select class="field" id="art-stand"></select>
+        </div>
+        <div class="f-emoji">
+          <label class="field-label" for="art-emoji">Emoji</label>
+          <input class="field" type="text" id="art-emoji" placeholder="🍺" style="text-align:center">
+        </div>
+        <div class="f-nom">
+          <label class="field-label" for="art-nom">Nom de l'article</label>
+          <input class="field" type="text" id="art-nom" placeholder="ex : Bière">
+        </div>
+        <div class="f-prix">
+          <label class="field-label" for="art-prix">Prix (CHF)</label>
+          <input class="field" type="number" inputmode="decimal" id="art-prix" placeholder="0.00" step="0.50">
+        </div>
+        <button class="btn btn-primary" onclick="ajouterArticle()">+ Ajouter</button>
+      </div>
+      <div class="list-title">Articles en vente</div>
+      <table class="articles">
         <thead><tr><th></th><th>Nom</th><th>Stand</th><th>Prix</th><th></th></tr></thead>
         <tbody id="articles-table-body"></tbody>
       </table>
     </div>
-  </div>
+  </section>
 
-</div>
+</main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/config.js"></script>
@@ -140,7 +166,8 @@ async function chargerDonnees() {
     .from('articles')
     .select('*, stands(nom)')
     .eq('actif', true)
-    .order('stand_id');
+    .order('stand_id')
+    .order('id');
 
   renderStands(stands || []);
   renderStandOptions(stands || []);
@@ -149,7 +176,7 @@ async function chargerDonnees() {
 
 function renderStands(stands) {
   document.getElementById('stands-table-body').innerHTML = stands.map(s => `
-    <tr><td>#${s.id}</td><td>${s.nom}</td><td style="color:#666">${s.description || '—'}</td></tr>`).join('');
+    <tr><td>#${s.id}</td><td class="td-nom">${s.nom}</td><td class="td-muted">${s.description || '—'}</td></tr>`).join('');
 }
 
 function renderStandOptions(stands) {
@@ -160,11 +187,11 @@ function renderStandOptions(stands) {
 function renderArticles(articles) {
   document.getElementById('articles-table-body').innerHTML = articles.map(a => `
     <tr id="art-row-${a.id}">
-      <td>${a.emoji}</td>
-      <td>${a.nom}</td>
-      <td><span class="stand-badge">${a.stands ? a.stands.nom : ''}</span></td>
-      <td class="prix-cell">${Number(a.prix).toFixed(2)} CHF</td>
-      <td><button class="btn-del" onclick="supprimerArticle(${a.id})">Supprimer</button></td>
+      <td class="td-emoji">${a.emoji}</td>
+      <td class="td-nom">${a.nom}</td>
+      <td class="td-stand"><span class="stand-badge">${a.stands ? a.stands.nom : ''}</span></td>
+      <td class="prix-cell num${Number(a.prix) < 0 ? ' neg' : ''}">${Number(a.prix).toFixed(2)} CHF</td>
+      <td class="td-action"><button class="btn btn-danger" onclick="supprimerArticle(${a.id})">Supprimer</button></td>
     </tr>`).join('');
 }
 
@@ -201,7 +228,6 @@ async function supprimerArticle(id) {
   const row = document.getElementById('art-row-' + id);
   if (row) row.remove();
 }
-
 </script>
 </body>
 </html>
