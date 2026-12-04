@@ -260,7 +260,7 @@
   <div class="modal">
     <h2 id="titre-cash">💵 Paiement cash</h2>
     <div class="modal-montant num" id="cash-montant-affiché">0.00</div>
-    <div class="modal-sub">CHF à encaisser</div>
+    <div class="modal-sub" id="cash-sub">CHF à encaisser</div>
     <div class="modal-actions">
       <button class="btn btn-primary btn-lg btn-block" id="btn-confirm-cash" onclick="confirmerPaiement('cash')">✅ Paiement reçu</button>
       <button class="btn btn-quiet btn-block" onclick="fermerModales()">Annuler</button>
@@ -331,7 +331,8 @@ function renderPanier() {
   document.getElementById('total-montant').innerHTML = fmt(total) + '<small>CHF</small>';
 
   const has = panier.length > 0;
-  document.getElementById('btn-cash').disabled  = !has || total <= 0;
+  // Total négatif (ex. client qui rapporte juste son verre) : rendu en cash uniquement
+  document.getElementById('btn-cash').disabled  = !has || Math.abs(total) < 0.005;
   document.getElementById('btn-twint').disabled = !has || total <= 0;
 
   // Pastille de quantité sur les boutons articles
@@ -368,11 +369,23 @@ function ouvrirModalPaiement(mode) {
   const t = getTotal();
 
   if (mode === 'cash') {
-    document.getElementById('cash-montant-affiché').textContent = fmt(t);
+    const rendu = t < 0;
+    document.getElementById('titre-cash').textContent = rendu ? '♻️ Rendre la consigne' : '💵 Paiement cash';
+    document.getElementById('cash-montant-affiché').textContent = fmt(Math.abs(t));
+    document.getElementById('cash-montant-affiché').style.color = rendu ? '#7fe0b0' : '';
+    document.getElementById('cash-sub').textContent = rendu ? 'CHF à rendre au client' : 'CHF à encaisser';
+    document.getElementById('btn-confirm-cash').textContent = rendu ? '✅ Consigne rendue' : '✅ Paiement reçu';
     document.getElementById('modal-cash').classList.add('active');
     return;
   }
 
+  // Le détail du panier suit sur la page TWINT, pour que le dashboard
+  // puisse séparer le chiffre d'affaires des consignes rendues.
+  sessionStorage.setItem('acvv_twint_panier', JSON.stringify({
+    stand: STAND_ID,
+    montant: fmt(t),
+    detail: panier.map(i => ({ nom: i.nom, qty: i.qty, prix: i.prix, emoji: i.emoji }))
+  }));
   window.location.href = `/twint.html?stand=${STAND_ID}&montant=${fmt(t)}`;
 }
 
@@ -415,7 +428,7 @@ async function confirmerPaiement(mode) {
   btn.disabled = false;
   if (!error) {
     fermerModales(); viderPanier();
-    afficherToast(mode === 'cash' ? '✅ Cash encaissé !' : '✅ TWINT confirmé !');
+    afficherToast(total < 0 ? '♻️ Consigne rendue' : (mode === 'cash' ? '✅ Cash encaissé !' : '✅ TWINT confirmé !'));
   } else {
     afficherToast('Erreur : ' + error.message, true);
   }

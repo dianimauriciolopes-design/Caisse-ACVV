@@ -20,7 +20,7 @@
   }
 
   /* KPI */
-  .kpi-grid { display: grid; gap: clamp(0.6rem, 2vw, 1rem); grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); }
+  .kpi-grid { display: grid; gap: clamp(0.6rem, 2vw, 1rem); grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); }
   @media (max-width: 520px) { .kpi-grid { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 300px) { .kpi-grid { grid-template-columns: 1fr; } }
   .kpi { position: relative; overflow: hidden; padding: clamp(0.85rem, 3vw, 1.25rem); }
@@ -29,13 +29,16 @@
   .kpi.cash  { --k: var(--jaune); }
   .kpi.twint { --k: var(--twint); }
   .kpi.nb    { --k: var(--rouge); }
+  .kpi.consigne { --k: #7fe0b0; }
+  .kpi.consigne .kpi-value { color: #7fe0b0; }
+  .kpi-hint { font-size: 0.78rem; color: var(--faible); margin-top: 0.3rem; }
   .kpi-label { font-size: clamp(0.8rem, 2.4vw, 0.88rem); font-weight: 600; color: var(--muted); margin-bottom: 0.3rem; }
   .kpi-value { font-family: var(--font-display); font-weight: 800; font-size: clamp(1.45rem, 4.5vw, 2.3rem); line-height: 1.05; overflow-wrap: normal; }
   .kpi.total .kpi-value { color: var(--jaune); }
   .kpi.twint .kpi-value { color: var(--twint); }
   .kpi-unit { display: inline-block; white-space: nowrap; font-size: 0.5em; color: var(--muted); margin-left: 0.15em; }
   .kpi.total { background: linear-gradient(135deg, rgba(255,207,31,0.12), transparent 60%), var(--ocean-800); }
-  @media (max-width: 520px) { .kpi.total, .kpi.nb { grid-column: 1 / -1; } }
+  @media (max-width: 520px) { .kpi.total { grid-column: 1 / -1; } }
 
   .body-grid { display: grid; gap: clamp(0.85rem, 2vw, 1.25rem); grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: start; }
   .col { display: grid; gap: clamp(0.85rem, 2vw, 1.25rem); min-width: 0; }
@@ -44,7 +47,7 @@
 
   /* Par stand */
   .stand-row {
-    display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, minmax(84px, auto));
+    display: grid; grid-template-columns: minmax(0, 1fr) repeat(4, minmax(76px, auto));
     gap: 0.5rem; align-items: center;
     padding: 0.7rem 1.1rem; border-bottom: 1px solid var(--line);
   }
@@ -56,10 +59,11 @@
   .chip.cash  { background: rgba(255,207,31,0.12); color: #ffe27a; }
   .chip.twint { background: rgba(44,194,242,0.14); color: #8fdcf7; }
   .chip.total { background: var(--jaune); color: var(--ocean-950); }
+  .chip.consigne { background: rgba(127,224,176,0.12); color: #7fe0b0; }
 
   @media (max-width: 560px) {
     .stand-row.head { display: none; }
-    .stand-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.45rem; }
+    .stand-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.45rem; }
     .stand-row > div:first-child { grid-column: 1 / -1; font-size: 1.02rem; }
     .stand-row > div { text-align: left; display: grid; gap: 0.15rem; }
     .stand-row > div[data-label]::before { content: attr(data-label); font-size: 0.75rem; color: var(--muted); font-weight: 600; }
@@ -127,9 +131,10 @@
 
 <main class="wrap">
   <div class="kpi-grid">
-    <div class="kpi card total"><div class="kpi-label">💰 Total encaissé</div><div class="kpi-value num" id="kpi-total">–</div></div>
-    <div class="kpi card cash"><div class="kpi-label">💵 Cash</div><div class="kpi-value num" id="kpi-cash">–</div></div>
-    <div class="kpi card twint"><div class="kpi-label">📱 TWINT</div><div class="kpi-value num" id="kpi-twint">–</div></div>
+    <div class="kpi card total"><div class="kpi-label">💰 Chiffre d'affaires</div><div class="kpi-value num" id="kpi-ca">–</div><div class="kpi-hint">Ventes, consignes rendues non déduites</div></div>
+    <div class="kpi card cash"><div class="kpi-label">💵 Cash en caisse</div><div class="kpi-value num" id="kpi-cash">–</div><div class="kpi-hint">Net, après consignes rendues</div></div>
+    <div class="kpi card twint"><div class="kpi-label">📱 TWINT reçu</div><div class="kpi-value num" id="kpi-twint">–</div><div class="kpi-hint">Net</div></div>
+    <div class="kpi card consigne"><div class="kpi-label">♻️ Consignes rendues</div><div class="kpi-value num" id="kpi-consignes">–</div><div class="kpi-hint" id="kpi-consignes-nb">&nbsp;</div></div>
     <div class="kpi card nb"><div class="kpi-label">🧾 Transactions</div><div class="kpi-value num" id="kpi-nb">–</div></div>
   </div>
 
@@ -137,7 +142,7 @@
     <div class="col">
       <section class="card">
         <div class="section-title">📍 Par stand <small>Montants en CHF</small></div>
-        <div class="stand-row head"><div>Stand</div><div>Cash</div><div>TWINT</div><div>Total</div></div>
+        <div class="stand-row head"><div>Stand</div><div>Cash</div><div>TWINT</div><div>Consignes</div><div>CA</div></div>
         <div id="stands-table"></div>
       </section>
       <section class="card">
@@ -182,26 +187,47 @@ async function chargerStats() {
   } catch (e) { console.error(e); }
 }
 
+// Sépare une transaction en chiffre d'affaires (articles vendus) et
+// consignes rendues (articles à prix négatif, ex. « Reprise consigne »).
+// Les consignes rendues ne sont PAS déduites du CA : elles sont suivies à part.
+// montant (cash/TWINT réellement encaissé) = ca - consignes.
+function splitTx(t) {
+  const d = t.detail_articles || [];
+  if (!d.length) return { ca: Number(t.montant), consignes: 0, nbConsignes: 0 };
+  let ca = 0, consignes = 0, nbConsignes = 0;
+  for (const a of d) {
+    const v = Number(a.prix) * Number(a.qty);
+    if (v < 0) { consignes -= v; nbConsignes += Number(a.qty); } else ca += v;
+  }
+  return { ca, consignes, nbConsignes };
+}
+
 function computeGlobal(txs) {
-  const total = txs.reduce((s, t) => s + Number(t.montant), 0);
-  const cash  = txs.filter(t => t.mode_paiement === 'cash').reduce((s, t) => s + Number(t.montant), 0);
-  const twint = txs.filter(t => t.mode_paiement === 'twint').reduce((s, t) => s + Number(t.montant), 0);
-  return { nb_transactions: txs.length, total, total_cash: cash, total_twint: twint };
+  const g = { nb_transactions: txs.length, total: 0, total_cash: 0, total_twint: 0, ca: 0, consignes: 0, nb_consignes: 0 };
+  for (const t of txs) {
+    const m = Number(t.montant), x = splitTx(t);
+    g.total += m;
+    if (t.mode_paiement === 'cash') g.total_cash += m; else g.total_twint += m;
+    g.ca += x.ca; g.consignes += x.consignes; g.nb_consignes += x.nbConsignes;
+  }
+  return g;
 }
 
 function computeParStand(txs) {
   const map = new Map();
   for (const t of txs) {
     if (!map.has(t.stand_id)) {
-      map.set(t.stand_id, { stand_id: t.stand_id, stand_nom: t.stand_nom, nb: 0, total: 0, cash: 0, twint: 0 });
+      map.set(t.stand_id, { stand_id: t.stand_id, stand_nom: t.stand_nom, nb: 0, total: 0, cash: 0, twint: 0, ca: 0, consignes: 0 });
     }
-    const e = map.get(t.stand_id);
+    const e = map.get(t.stand_id), m = Number(t.montant), x = splitTx(t);
     e.nb++;
-    e.total += Number(t.montant);
-    if (t.mode_paiement === 'cash') e.cash += Number(t.montant);
-    else e.twint += Number(t.montant);
+    e.total += m;
+    e.ca += x.ca;
+    e.consignes += x.consignes;
+    if (t.mode_paiement === 'cash') e.cash += m;
+    else e.twint += m;
   }
-  return [...map.values()].sort((a, b) => b.total - a.total);
+  return [...map.values()].sort((a, b) => b.ca - a.ca);
 }
 
 function computeParHeure(txs) {
@@ -211,14 +237,16 @@ function computeParHeure(txs) {
     if (!map.has(h)) map.set(h, { heure: h, nb: 0, total: 0 });
     const e = map.get(h);
     e.nb++;
-    e.total += Number(t.montant);
+    e.total += splitTx(t).ca;
   }
   return [...map.values()].sort((a, b) => a.heure - b.heure);
 }
 
 const unit = '<span class="kpi-unit">CHF</span>';
 function renderKPIs(g) {
-  document.getElementById('kpi-total').innerHTML = g.total.toFixed(2) + unit;
+  document.getElementById('kpi-ca').innerHTML = g.ca.toFixed(2) + unit;
+  document.getElementById('kpi-consignes').innerHTML = g.consignes.toFixed(2) + unit;
+  document.getElementById('kpi-consignes-nb').textContent = g.nb_consignes + ' verre' + (g.nb_consignes > 1 ? 's' : '') + ' rapporté' + (g.nb_consignes > 1 ? 's' : '');
   document.getElementById('kpi-cash').innerHTML  = g.total_cash.toFixed(2) + unit;
   document.getElementById('kpi-twint').innerHTML = g.total_twint.toFixed(2) + unit;
   document.getElementById('kpi-nb').textContent  = g.nb_transactions;
@@ -232,7 +260,8 @@ function renderStands(stands) {
       <div>${s.stand_nom}</div>
       <div data-label="Cash"><span class="chip cash num">${s.cash.toFixed(2)}</span></div>
       <div data-label="TWINT"><span class="chip twint num">${s.twint.toFixed(2)}</span></div>
-      <div data-label="Total"><span class="chip total num">${s.total.toFixed(2)}</span></div>
+      <div data-label="Consignes rendues"><span class="chip consigne num">${s.consignes.toFixed(2)}</span></div>
+      <div data-label="Chiffre d'affaires"><span class="chip total num">${s.ca.toFixed(2)}</span></div>
     </div>`).join('');
 }
 
@@ -287,7 +316,10 @@ function exporterCSV() {
 
   const blocResume = [
     'RÉSUMÉ DE LA JOURNÉE',
-    ['Total encaissé (CHF)', g.total.toFixed(2)].map(csvEscape).join(';'),
+    ["Chiffre d'affaires (CHF)", g.ca.toFixed(2)].map(csvEscape).join(';'),
+    ['Consignes rendues (CHF)', g.consignes.toFixed(2)].map(csvEscape).join(';'),
+    ['Verres rapportés', g.nb_consignes].map(csvEscape).join(';'),
+    ['Encaissé net (CHF)', g.total.toFixed(2)].map(csvEscape).join(';'),
     ['Dont cash (CHF)', g.total_cash.toFixed(2)].map(csvEscape).join(';'),
     ['Dont TWINT (CHF)', g.total_twint.toFixed(2)].map(csvEscape).join(';'),
     ['Nombre de transactions', g.nb_transactions].map(csvEscape).join(';'),
@@ -296,16 +328,18 @@ function exporterCSV() {
   const blocParStand = [
     '',
     'PAR STAND',
-    ['Stand', 'Cash (CHF)', 'TWINT (CHF)', 'Total (CHF)'].map(csvEscape).join(';'),
+    ['Stand', "Chiffre d'affaires (CHF)", 'Consignes rendues (CHF)', 'Encaissé net (CHF)', 'Cash (CHF)', 'TWINT (CHF)'].map(csvEscape).join(';'),
     ...parStand.map(s => [
       s.stand_nom,
+      s.ca.toFixed(2),
+      s.consignes.toFixed(2),
+      s.total.toFixed(2),
       s.cash.toFixed(2),
       s.twint.toFixed(2),
-      s.total.toFixed(2),
     ].map(csvEscape).join(';')),
   ];
 
-  const entetes = ['Date', 'Heure', 'Stand', 'Mode de paiement', 'Montant (CHF)', 'Articles', 'Statut'];
+  const entetes = ['Date', 'Heure', 'Stand', 'Mode de paiement', 'Montant encaissé (CHF)', "Chiffre d'affaires (CHF)", 'Consignes rendues (CHF)', 'Articles', 'Statut'];
   const lignes = dernieresTx.map(t => {
     const date = new Date(t.created_at);
     const articles = (t.detail_articles || [])
@@ -317,6 +351,8 @@ function exporterCSV() {
       t.stand_nom,
       t.mode_paiement,
       Number(t.montant).toFixed(2),
+      splitTx(t).ca.toFixed(2),
+      splitTx(t).consignes.toFixed(2),
       articles,
       t.statut,
     ].map(csvEscape).join(';');

@@ -126,6 +126,16 @@ async function init() {
   document.getElementById('stand-nom').textContent = STAND_NOM || 'TWINT';
 }
 
+// Détail du panier transmis par la caisse (seulement s'il correspond bien
+// à ce stand et à ce montant, sinon on enregistre sans détail).
+function lireDetailPanier() {
+  try {
+    const p = JSON.parse(sessionStorage.getItem('acvv_twint_panier') || 'null');
+    if (p && p.stand === STAND_ID && Number(p.montant) === MONTANT) return p.detail;
+  } catch {}
+  return [];
+}
+
 async function confirmerPaiementTwint() {
   const btn = document.getElementById('btn-confirm');
   if (btn.disabled) return;
@@ -136,10 +146,11 @@ async function confirmerPaiementTwint() {
     stand_nom: STAND_NOM,
     montant: MONTANT,
     mode_paiement: 'twint',
-    detail_articles: []
+    detail_articles: lireDetailPanier()
   });
 
   if (!error) {
+    sessionStorage.removeItem('acvv_twint_panier');
     window.location.href = '/caisse.html?id=' + STAND_ID;
   } else {
     btn.disabled = false;
